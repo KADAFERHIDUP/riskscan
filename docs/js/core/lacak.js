@@ -7,7 +7,7 @@ import { labelDaftar, labelExplorer, gabungLabel } from './label.js';
 
 export const BATAS = Object.freeze({
   evm: { halamanTarget: 3, halamanPerantara: 1, perantara: 10, maksPermintaan: 140 },
-  solana: { txTarget: 60, txPerantara: 15, perantara: 8, maksPermintaan: 120 },
+  solana: { txTarget: 40, txPerantara: 10, perantara: 6, maksPermintaan: 120 },
 });
 
 /**
@@ -60,7 +60,7 @@ export async function lacak({ jaringan, target, tampil, kedalaman = 2, penyedia,
   t.diambil = true;
   let total = null;
   if (!r.lengkap) { try { total = await penyedia.jumlahTx(target); } catch { total = null; } }
-  t.cakupan = { lengkap: r.lengkap, diambil: r.transfer.length, total };
+  t.cakupan = { lengkap: r.lengkap, diambil: r.dibaca ?? new Set(r.transfer.map((x) => x.tx)).size, total };
   if (!r.lengkap) catatan.push('Riwayat target tidak dibaca seluruhnya; hanya transaksi terbaru yang diperiksa.');
   perkayaDariDilihat();
 

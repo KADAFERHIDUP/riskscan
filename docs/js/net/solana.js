@@ -15,7 +15,6 @@ export class PenyediaSolana {
     this.k = klien;
     this.ep = 0;
     this.id = 1;
-    this.batchOk = true;
   }
 
   async panggil(body) {
@@ -40,23 +39,14 @@ export class PenyediaSolana {
     return r?.result;
   }
 
-  /** Beberapa panggilan sekaligus; kalau RPC menolak batch, jatuh ke panggilan satu per satu. */
+  /**
+   * Beberapa panggilan berurutan. Bukan batch JSON-RPC: PublicNode hanya mengizinkan satu getTransaction per batch
+   * (dicek Desember 2026), jadi batch hanya membuang permintaan. Panggilan yang gagal menjadi null.
+   */
   async rpcBanyak(calls) {
-    if (this.batchOk && calls.length > 1) {
-      const body = calls.map(([method, params]) => ({ jsonrpc: '2.0', id: this.id++, method, params }));
-      try {
-        const r = await this.panggil(body);
-        if (Array.isArray(r)) {
-          const byId = new Map(r.map((x) => [x?.id, x]));
-          return body.map((b) => (byId.get(b.id)?.error ? null : byId.get(b.id)?.result ?? null));
-        }
-      } catch (e) {
-        if (e instanceof BatalError || this.k.habis) throw e;
-      }
-      this.batchOk = false;
-    }
     const out = [];
     for (const [m, p] of calls) {
+      if (this.k.habis) break;
       try { out.push(await this.rpc(m, p)); } catch (e) { if (e instanceof BatalError || this.k.habis) throw e; out.push(null); }
     }
     return out;
@@ -89,7 +79,7 @@ export class PenyediaSolana {
       const res = await this.rpcBanyak(part.map((s) => ['getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'finalized' }]]));
       res.forEach((tx, k) => { if (tx) out.push(...this.urai(part[k].signature, tx)); });
     }
-    return { transfer: out, lengkap: (Array.isArray(sigs) ? sigs.length : 0) < jumlah };
+    return { transfer: out, lengkap: (Array.isArray(sigs) ? sigs.length : 0) < jumlah, dibaca: list.length };
   }
 
   /** Uraikan satu transaksi jsonParsed menjadi daftar transfer. Diekspor lewat kelas supaya bisa dites tanpa jaringan. */

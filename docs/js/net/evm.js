@@ -118,7 +118,7 @@ export class PenyediaEvm {
     for (const it of tx.items) { const t = this.normalTx(it); if (t) out.push(t); }
     for (const it of tok.items) { const t = this.normalToken(it); if (t) out.push(t); }
     for (const it of inter.items) { const t = this.normalInternal(it); if (t) out.push(t); }
-    return { transfer: out, lengkap: tx.lengkap && tok.lengkap && inter.lengkap, catatan };
+    return { transfer: out, lengkap: tx.lengkap && tok.lengkap && inter.lengkap, catatan, dibaca: tx.items.length + tok.items.length + inter.items.length };
   }
 
   native() { return { key: 'native', symbol: this.j.native.symbol, decimals: this.j.native.decimals, nilai: 'native' }; }

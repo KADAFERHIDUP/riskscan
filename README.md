@@ -98,7 +98,7 @@ tools/perbarui-sanksi.mjs
 ## Batasan
 
 - Hasilnya indikasi risiko, bukan putusan hukum. Label dari explorer bisa salah atau terlambat.
-- Penelusuran dibatasi: hanya transaksi terbaru, dan hanya 10 pihak lawan (8 di Solana) yang riwayatnya ikut dibaca. Lompatan yang lebih jauh tidak diperiksa.
+- Penelusuran dibatasi: hanya transaksi terbaru, dan hanya 10 pihak lawan (6 di Solana) yang riwayatnya ikut dibaca. Lompatan yang lebih jauh tidak diperiksa.
 - Belum ada daftar label untuk bursa, bridge atau mixer di Solana. Di Solana, yang dicek baru daftar sanksi dan pola transaksi.
 - Jembatan lintas jaringan (bridge) tidak diikuti ke jaringan lain.
 

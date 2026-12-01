@@ -138,21 +138,21 @@ test('Solana: transfer SOL dan token SPL dari transaksi jsonParsed (termasuk ins
   assert.deepEqual(p.urai('5'.repeat(88), { ...tx, blockTime: null }), []);
 });
 
-test('Solana: batch ditolak RPC, jatuh ke panggilan satu per satu', async () => {
-  const hosts = [];
+test('Solana: transaksi diambil satu per satu (tanpa batch), yang gagal dilewati', async () => {
+  const bodies = [];
   const fetchFn = async (url, init) => {
-    hosts.push(new URL(url).host);
     const body = JSON.parse(init.body);
-    if (Array.isArray(body)) return new Response(JSON.stringify({ error: 'batch tidak didukung' }), { status: 200 });
-    return new Response(JSON.stringify({ jsonrpc: '2.0', id: body.id, result: { value: { executable: false, lamports: 5 } } }), { status: 200 });
+    bodies.push(body);
+    if (body.method === 'getSignaturesForAddress') return new Response(JSON.stringify({ jsonrpc: '2.0', id: body.id, result: [{ signature: '5'.repeat(88), err: null }, { signature: '6'.repeat(88), err: null }, { signature: '7'.repeat(88), err: { x: 1 } }] }));
+    if (body.params[0].startsWith('6')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: body.id, error: { code: -32000, message: 'tidak ada' } }));
+    return new Response(JSON.stringify({ jsonrpc: '2.0', id: body.id, result: null }));
   };
   const p = new PenyediaSolana(JARINGAN.solana, new Klien({ fetchFn }));
-  const i = await p.info('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
-  assert.equal(i.info.saldo, 5n);
-  const r = await p.rpcBanyak([['getAccountInfo', ['a']], ['getAccountInfo', ['b']]]);
-  assert.equal(r.length, 2);
-  assert.equal(p.batchOk, false);
-  assert.ok(hosts.every((h) => h === 'solana-rpc.publicnode.com'));
+  const r = await p.transfer('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', { jumlah: 10 });
+  assert.ok(bodies.every((b) => !Array.isArray(b)), 'tidak ada batch');
+  assert.equal(bodies.filter((b) => b.method === 'getTransaction').length, 2, 'transaksi gagal (err) tidak diambil');
+  assert.equal(r.dibaca, 2);
+  assert.equal(r.lengkap, true);
 });
 
 test('EVM: HTTP 500 di transaksi internal tidak menggagalkan pemeriksaan, tapi dicatat', async () => {
