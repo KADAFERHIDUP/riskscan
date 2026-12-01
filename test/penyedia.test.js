@@ -138,11 +138,10 @@ test('Solana: transfer SOL dan token SPL dari transaksi jsonParsed (termasuk ins
   assert.deepEqual(p.urai('5'.repeat(88), { ...tx, blockTime: null }), []);
 });
 
-test('Solana: RPC cadangan dipakai kalau yang pertama gagal, batch jatuh ke satu per satu', async () => {
+test('Solana: batch ditolak RPC, jatuh ke panggilan satu per satu', async () => {
   const hosts = [];
   const fetchFn = async (url, init) => {
     hosts.push(new URL(url).host);
-    if (url.includes('publicnode')) return new Response('down', { status: 503 });
     const body = JSON.parse(init.body);
     if (Array.isArray(body)) return new Response(JSON.stringify({ error: 'batch tidak didukung' }), { status: 200 });
     return new Response(JSON.stringify({ jsonrpc: '2.0', id: body.id, result: { value: { executable: false, lamports: 5 } } }), { status: 200 });
@@ -150,10 +149,26 @@ test('Solana: RPC cadangan dipakai kalau yang pertama gagal, batch jatuh ke satu
   const p = new PenyediaSolana(JARINGAN.solana, new Klien({ fetchFn }));
   const i = await p.info('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
   assert.equal(i.info.saldo, 5n);
-  assert.ok(hosts.includes('api.mainnet-beta.solana.com'));
   const r = await p.rpcBanyak([['getAccountInfo', ['a']], ['getAccountInfo', ['b']]]);
   assert.equal(r.length, 2);
   assert.equal(p.batchOk, false);
+  assert.ok(hosts.every((h) => h === 'solana-rpc.publicnode.com'));
+});
+
+test('EVM: HTTP 500 di transaksi internal tidak menggagalkan pemeriksaan, tapi dicatat', async () => {
+  let n500 = 0;
+  const fetchFn = async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith('/internal-transactions')) { n500++; return new Response('"Internal server error"', { status: 500 }); }
+    const items = u.pathname.endsWith('/transactions') ? [itemTx({})] : [];
+    return new Response(JSON.stringify({ items, next_page_params: null }));
+  };
+  const p = new PenyediaEvm(JARINGAN.ethereum, new Klien({ fetchFn }));
+  const r = await p.transfer(A(1), { halaman: 2 });
+  assert.equal(r.transfer.length, 1);
+  assert.equal(r.lengkap, false);
+  assert.match(r.catatan[0], /Transaksi internal.*HTTP 500/);
+  assert.equal(n500, 1, 'HTTP 500 tidak dicoba ulang berkali-kali');
 });
 
 test('HTTP: host di luar daftar izin ditolak tanpa fetch', async () => {

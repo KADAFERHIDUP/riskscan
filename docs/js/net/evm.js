@@ -101,16 +101,24 @@ export class PenyediaEvm {
    */
   async transfer(addr, { halaman = 2 } = {}) {
     const base = `/api/v2/addresses/${addr}`;
-    const [tx, tok, inter] = [
-      await this.halaman(`${base}/transactions`, {}, halaman),
-      await this.halaman(`${base}/token-transfers`, { type: 'ERC-20' }, halaman),
-      await this.halaman(`${base}/internal-transactions`, {}, halaman),
-    ];
+    const catatan = [];
+    // Riwayat transaksi wajib. Transfer token dan transaksi internal boleh gagal (Blockscout kadang menjawab HTTP 500
+    // untuk alamat yang sangat ramai); pemeriksaan tetap jalan dan kekurangannya dicatat.
+    const tx = await this.halaman(`${base}/transactions`, {}, halaman);
+    const opsional = async (path, extra, nama) => {
+      try { return await this.halaman(path, extra, halaman); } catch (e) {
+        if (e?.name === 'BatalError' || e?.constructor?.name === 'BatalError' || this.k.habis) throw e;
+        catatan.push(`${nama} untuk ${addr.slice(0, 10)}… tidak bisa diambil: ${e.message}.`);
+        return { items: [], lengkap: false };
+      }
+    };
+    const tok = await opsional(`${base}/token-transfers`, { type: 'ERC-20' }, 'Transfer token');
+    const inter = await opsional(`${base}/internal-transactions`, {}, 'Transaksi internal');
     const out = [];
     for (const it of tx.items) { const t = this.normalTx(it); if (t) out.push(t); }
     for (const it of tok.items) { const t = this.normalToken(it); if (t) out.push(t); }
     for (const it of inter.items) { const t = this.normalInternal(it); if (t) out.push(t); }
-    return { transfer: out, lengkap: tx.lengkap && tok.lengkap && inter.lengkap };
+    return { transfer: out, lengkap: tx.lengkap && tok.lengkap && inter.lengkap, catatan };
   }
 
   native() { return { key: 'native', symbol: this.j.native.symbol, decimals: this.j.native.decimals, nilai: 'native' }; }

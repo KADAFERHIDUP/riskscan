@@ -47,7 +47,8 @@ export const JARINGAN = Object.freeze({
   solana: {
     id: 'solana', nama: 'Solana', kind: 'solana',
     native: { symbol: 'SOL', decimals: 9 },
-    rpc: ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
+    // RPC resmi api.mainnet-beta.solana.com menolak permintaan dari browser (HTTP 403), jadi tidak dipakai.
+    rpc: ['https://solana-rpc.publicnode.com'],
     explorer: 'https://explorer.solana.com',
     stable: {
       EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: { symbol: 'USDC', decimals: 6 },

@@ -56,6 +56,7 @@ export async function lacak({ jaringan, target, tampil, kedalaman = 2, penyedia,
   const opsiTarget = jaringan.kind === 'evm' ? { halaman: B.halamanTarget } : { jumlah: B.txTarget };
   const r = await penyedia.transfer(target, opsiTarget);
   serap(r.transfer, 1);
+  catatan.push(...(r.catatan || []));
   t.diambil = true;
   let total = null;
   if (!r.lengkap) { try { total = await penyedia.jumlahTx(target); } catch { total = null; } }
@@ -87,6 +88,7 @@ export async function lacak({ jaringan, target, tampil, kedalaman = 2, penyedia,
       try {
         const rr = await penyedia.transfer(k, opsi);
         serap(rr.transfer, 2);
+        catatan.push(...(rr.catatan || []));
         const s = simpul.get(k);
         s.diambil = true;
         s.cakupan = { lengkap: rr.lengkap, diambil: rr.transfer.length, total: null };

@@ -48,14 +48,14 @@ Total poin dibatasi 99 kecuali target sendiri bersanksi. Tingkat risiko: Rendah 
 | Optimism | `explorer.optimism.io` (Blockscout) | Tidak perlu |
 | Arbitrum One | `api.blockscout.com/42161` | Kunci Blockscout gratis dari dev.blockscout.com |
 | Base | `api.blockscout.com/8453` | Kunci Blockscout, paket berbayar |
-| Solana | RPC publik PublicNode, dengan cadangan `api.mainnet-beta.solana.com` | Tidak perlu |
+| Solana | RPC publik PublicNode (`solana-rpc.publicnode.com`). RPC resmi Solana menolak permintaan dari browser | Tidak perlu |
 
 Daftar sanksi berasal dari daftar SDN OFAC, yang diekstrak oleh [0xB10C/ofac-sanctioned-digital-currency-addresses](https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses). Workflow `sanksi.yml` mengambilnya ulang setiap Senin. Kalau daftar baru jauh lebih pendek dari yang lama, pembaruan dihentikan, supaya sumber yang rusak tidak mengosongkan daftar sanksi.
 
 ## Keamanan
 
 - **Tidak ada server.** Browser membaca data langsung dari API publik. Tidak ada akun, tidak ada basis data, dan tidak ada yang disimpan.
-- **Koneksi keluar dikunci dua lapis.** `connect-src` di CSP hanya mengizinkan lima host API di atas, dan `http.js` menolak host lain sebelum `fetch` dipanggil. Tes memastikan keduanya selalu sama.
+- **Koneksi keluar dikunci dua lapis.** `connect-src` di CSP hanya mengizinkan empat host API di atas, dan `http.js` menolak host lain sebelum `fetch` dipanggil. Tes memastikan keduanya selalu sama.
 - **Setiap permintaan dibatasi.** Permintaan dikirim tanpa cookie dan tanpa referrer, dengan batas waktu 20 detik dan batas ukuran respons 6 MB. Redirect tidak diikuti. Satu pemeriksaan maksimal 140 permintaan (120 di Solana), dan kalau API membatasi laju (HTTP 429) permintaan dicoba ulang dengan jeda.
 - **Data API dianggap tidak tepercaya.** Setiap alamat, hash, angka dan waktu divalidasi, dan entri yang rusak dibuang, bukan ditebak. Nama token dibersihkan dari karakter kontrol dan karakter pembalik arah teks. Semua teks ditampilkan dengan `textContent`; CI menolak `innerHTML`, `eval` dan sejenisnya.
 - **Kunci API tidak pernah disimpan permanen.** Kunci hanya ada di `sessionStorage` tab, hanya dikirim ke `api.blockscout.com`, dan tidak ikut ke laporan maupun tautan.

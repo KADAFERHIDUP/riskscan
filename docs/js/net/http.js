@@ -12,7 +12,7 @@ export class BatalError extends Error { constructor() { super('Pemeriksaan dibat
 
 const MAKS_BYTE = 6 * 1024 * 1024;
 const BATAS_WAKTU = 20000;
-const JEDA_HOST = { default: 260, 'solana-rpc.publicnode.com': 150, 'api.mainnet-beta.solana.com': 420 };
+const JEDA_HOST = { default: 260, 'solana-rpc.publicnode.com': 150 };
 const terakhir = new Map();
 const tidur = (ms, signal) => new Promise((res, rej) => {
   if (signal?.aborted) return rej(new BatalError());
@@ -74,7 +74,7 @@ export class Klien {
         throw new JaringanError(ac.signal.aborted ? `${u.host} tidak menjawab dalam ${BATAS_WAKTU / 1000} detik` : `Tidak bisa menghubungi ${u.host}. Periksa koneksi, atau layanan sedang menolak permintaan dari browser.`, { host: u.host });
       }
       try {
-        if (res.status === 429 || res.status >= 500) {
+        if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
           if (coba < 3) {
             const ra = Number(res.headers.get('Retry-After'));
             await tidur(Number.isFinite(ra) && ra > 0 ? Math.min(ra, 10) * 1000 : 1500 * (coba + 1), this.signal);
@@ -86,6 +86,7 @@ export class Klien {
           throw new JaringanError(`${u.host} menolak akses (HTTP ${res.status}). Jaringan ini mungkin butuh kunci API.`, { status: res.status, host: u.host });
         }
         if (res.status === 404) return null;
+        if (res.status >= 500) throw new JaringanError(`${u.host} gagal memproses permintaan (HTTP ${res.status})`, { status: res.status, host: u.host });
         if (!res.ok) throw new JaringanError(`${u.host} menjawab HTTP ${res.status}`, { status: res.status, host: u.host });
         const teks = await bacaTerbatas(res);
         try { return JSON.parse(teks); } catch { throw new JaringanError(`${u.host} mengirim data yang bukan JSON`, { host: u.host }); }
