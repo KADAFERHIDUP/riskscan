@@ -1,0 +1,10 @@
+{
+  "name": "riskscan",
+  "version": "1.0.0",
+  "description": "Pemeriksa risiko AML wallet kripto (EVM dan Solana) langsung di browser",
+  "type": "module",
+  "private": true,
+  "author": "Ahmad Umraithi",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/*.test.js" }
+}

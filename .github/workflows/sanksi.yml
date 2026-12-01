@@ -1,0 +1,41 @@
+name: Perbarui daftar sanksi OFAC
+
+# Tiap Senin pagi (WIB) daftar alamat sanksi diambil ulang. Kalau berubah, dites lalu di-commit ke main,
+# dan GitHub Pages ikut memperbarui halaman.
+on:
+  schedule:
+    - cron: '17 23 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sanksi
+  cancel-in-progress: false
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ambil daftar terbaru
+        run: git clone --depth 1 -b lists https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses /tmp/ofac
+      - name: Buat ulang sanksi-data.js
+        run: node tools/perbarui-sanksi.mjs /tmp/ofac
+      - name: Tes
+        run: npm test
+      - name: Commit kalau ada perubahan
+        run: |
+          if git diff --quiet docs/js/core/sanksi-data.js; then
+            echo "Daftar sanksi tidak berubah."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/js/core/sanksi-data.js
+          git commit -m "Perbarui daftar sanksi OFAC"
+          git push

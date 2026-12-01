@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tes mesin risiko, penyedia data dan keamanan
+        run: npm test
+      - name: Halaman tidak memuat skrip dari luar
+        run: |
+          set -e
+          grep -q "default-src 'none'" docs/index.html
+          grep -q "script-src 'self';" docs/index.html
+          ! grep -nE "<script[^>]+src=\"https?:" docs/index.html
+          ! grep -rnE "innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function" docs/js
