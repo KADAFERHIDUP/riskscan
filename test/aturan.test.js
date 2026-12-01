@@ -142,6 +142,15 @@ test('sebaran ke banyak alamat dalam sehari', () => {
   assert.ok(nilai(kasus(tx)).temuan.some((x) => x.aturan === 'SEBARAN_KELUAR'));
 });
 
+test('alamat dengan dua label hanya dihitung sekali, lewat kategori terberat', () => {
+  const k = kasus([[T, TORNADO, 0n, ETH, NOW - 50 * D, 'call']]);
+  k.simpul.get(TORNADO).label.push({ kat: 'BLOKIR', sumber: 'Explorer', ket: 'BLOCKED' });
+  const h = nilai(k);
+  assert.deepEqual(ids(h), ['MIXER_LANGSUNG']);
+  assert.equal(h.skor, 45);
+  assert.equal(h.pihak[0].label.length, 2, 'label kedua tetap tampil');
+});
+
 test('skor dibatasi 99 kalau target sendiri tidak bersanksi', () => {
   const h = nilai(kasus([
     [T, SANKSI, eth(2), ETH, NOW - 50 * D],

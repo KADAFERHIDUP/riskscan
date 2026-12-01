@@ -91,6 +91,13 @@ export function nilai(kasus) {
   const T = kasus.target;
   const simpul = kasus.simpul;
   const labelOf = (k) => simpul.get(k)?.label || [];
+  // Satu alamat bisa punya beberapa label (misalnya router Tornado Cash: mixer dan diblokir penerbit USDC).
+  // Untuk skor, setiap alamat hanya dihitung lewat kategori terberatnya, supaya satu pihak tidak dihitung dua kali.
+  const BERAT = (kat) => Math.max(...POIN_LANGSUNG[kat]);
+  const katUtama = (k) => {
+    const l = labelOf(k);
+    return l.length ? l.map((x) => x.kat).sort((a, b) => BERAT(b) - BERAT(a))[0] : null;
+  };
   const temuan = [];
   const tambah = (o) => temuan.push({ ...o, keparahan: keparahan(o.poin) });
 
@@ -135,7 +142,7 @@ export function nilai(kasus) {
     const masuk = [];
     const keluar = [];
     for (const r of pihak.values()) {
-      if (!labelOf(r.key).some((l) => l.kat === kat)) continue;
+      if (katUtama(r.key) !== kat) continue;
       for (const t of r.transfer) {
         if (t.dari === T) keluar.push(t);
         else if (!isDebu(j, t, T)) masuk.push(t);
@@ -173,12 +180,13 @@ export function nilai(kasus) {
       if (t.dari !== n && t.ke !== n) continue;
       const x = t.dari === n ? t.ke : t.dari;
       if (x === T || x === n) continue;
-      for (const l of labelOf(x)) {
-        const slot = tidakLangsung.get(l.kat) || { masuk: [], keluar: [] };
+      const kx = katUtama(x);
+      if (kx) {
+        const slot = tidakLangsung.get(kx) || { masuk: [], keluar: [] };
         let kena = false;
         if (t.ke === n && !isDebu(j, t, n) && t.waktu <= akhirMasuk) { slot.masuk.push({ t, lewat: n, x }); kena = true; }
         if (t.dari === n && t.waktu >= awalKeluar) { slot.keluar.push({ t, lewat: n, x }); kena = true; }
-        tidakLangsung.set(l.kat, slot);
+        tidakLangsung.set(kx, slot);
         if (kena) {
           const h = hop2.get(x) || { key: x, hop: 2, lewat: new Set(), masuk: new Map(), keluar: new Map(), tx: new Set(), pertama: Infinity, terakhir: 0, transfer: [] };
           h.lewat.add(n);
