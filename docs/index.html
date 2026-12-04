@@ -8,110 +8,85 @@
   <title>RiskScan · Pemeriksa risiko wallet kripto</title>
   <meta name="description" content="Periksa risiko AML sebuah wallet Ethereum, Optimism, Arbitrum, Base atau Solana: sanksi OFAC, mixer, peretasan, pola layering dan structuring, lengkap dengan graf alur dana dan bukti transaksi.">
   <meta name="author" content="Ahmad Umraithi">
-  <meta name="theme-color" content="#c4f135">
+  <meta name="theme-color" content="#2340d9">
   <meta property="og:title" content="RiskScan · Pemeriksa risiko wallet kripto">
   <meta property="og:description" content="Satu alamat wallet masuk, skor risiko AML dan alur dananya keluar.">
   <meta property="og:image" content="https://riskscan.kadaferhidup.my.id/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div class="shell">
+  <div class="pita">
     <header class="top">
       <a class="logo" href="#" aria-label="RiskScan, ke atas">
-        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/><path d="M8 11h6"/><path d="M11 8v6"/></svg></span>
+        <svg class="logo-mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M18.5 18.5L25 25"/><circle cx="12" cy="12" r="2.6" class="isi"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>
         <span class="logo-name">RiskScan</span>
       </a>
       <p class="top-note">Dibaca langsung dari blockchain · tanpa server, tanpa akun</p>
-      <div class="top-right">
-        <a class="gh" href="https://github.com/KADAFERHIDUP/riskscan" aria-label="Kode di GitHub" title="Kode di GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 5l-3 14"/></svg></a>
-        <span class="avatar" title="Ahmad Umraithi" aria-label="Ahmad Umraithi">AU</span>
-      </div>
+      <a class="gh" href="https://github.com/KADAFERHIDUP/riskscan">Kode di GitHub</a>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="hero-h">
-        <div>
-          <h1 id="hero-h">Satu alamat wallet,<br><mark>risikonya kelihatan.</mark></h1>
-          <p>Periksa apakah sebuah wallet pernah menerima atau mengirim dana ke alamat bersanksi, mixer, peretas atau penipu, langsung maupun lewat perantara, dan apakah polanya mirip pencucian uang.</p>
-        </div>
-        <svg class="hero-art" viewBox="0 0 460 220" aria-hidden="true">
-          <g fill="none" stroke="#1d2a08" stroke-width="3" stroke-linecap="round" opacity=".55">
-            <path d="M92 60 C150 60 160 110 220 110"/><path d="M92 160 C150 160 160 110 220 110"/>
-            <path d="M240 110 C300 110 300 52 360 52"/><path d="M240 110 C300 110 310 168 370 168"/>
-            <path d="M20 30 L80 58" stroke-dasharray="6 6"/>
-          </g>
-          <circle cx="20" cy="30" r="14" fill="#c01f26"/>
-          <circle cx="86" cy="60" r="20" fill="#fff"/><circle cx="86" cy="160" r="20" fill="#fff"/>
-          <circle cx="230" cy="110" r="38" fill="#141811"/><circle cx="230" cy="110" r="26" fill="#c4f135"/>
-          <path d="M219 110h22M230 99v22" stroke="#141811" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="368" cy="52" r="20" fill="#fff"/><circle cx="378" cy="168" r="20" fill="#8a4fd0"/>
-          <circle cx="430" cy="110" r="12" fill="#fff" opacity=".7"/>
-        </svg>
-        <div class="hero-cta">
-          <button type="button" class="btn hero-btn" id="b-contoh-risiko">Contoh: wallet berisiko</button>
-          <button type="button" class="btn hero-btn ghost" id="b-contoh-biasa">Contoh: wallet biasa</button>
-        </div>
-      </section>
+    <section class="hero" aria-labelledby="hero-h">
+      <h1 id="hero-h">Periksa satu wallet sebelum dananya kamu terima.</h1>
+      <p class="lede">Sanksi OFAC, mixer, peretas dan penipu, langsung maupun lewat perantara, ditambah pola pencucian uang. Setiap temuan disertai transaksi buktinya.</p>
 
-      <div class="inputs">
-        <section class="card form" aria-labelledby="f-h">
-          <div class="card-head"><h2 id="f-h">Periksa wallet</h2><span class="hint" id="sanksi-info"></span></div>
-          <form id="form" novalidate>
-            <div class="row-2">
-              <label>Jaringan
-                <select id="jaringan">
-                  <option value="ethereum">Ethereum</option>
-                  <option value="optimism">Optimism</option>
-                  <option value="arbitrum">Arbitrum One (butuh kunci)</option>
-                  <option value="base">Base (butuh kunci)</option>
-                  <option value="solana">Solana</option>
-                </select>
-              </label>
-              <label>Kedalaman
-                <select id="kedalaman">
-                  <option value="2" selected>2 lompatan (lebih teliti)</option>
-                  <option value="1">1 lompatan (lebih cepat)</option>
-                </select>
-              </label>
-            </div>
-            <label>Alamat wallet
-              <input id="alamat" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="0x… atau alamat Solana">
+      <form id="form" class="cari" novalidate aria-labelledby="hero-h">
+        <div class="cari-baris">
+          <label class="f-jar">Jaringan
+            <select id="jaringan">
+              <option value="ethereum">Ethereum</option>
+              <option value="optimism">Optimism</option>
+              <option value="arbitrum">Arbitrum One (butuh kunci)</option>
+              <option value="base">Base (butuh kunci)</option>
+              <option value="solana">Solana</option>
+            </select>
+          </label>
+          <label class="f-alamat">Alamat wallet
+            <input id="alamat" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="0x… atau alamat Solana">
+          </label>
+          <label class="f-dalam">Kedalaman
+            <select id="kedalaman">
+              <option value="2" selected>2 lompatan</option>
+              <option value="1">1 lompatan</option>
+            </select>
+          </label>
+          <button type="submit" class="btn biru" id="b-periksa">Periksa</button>
+          <button type="button" class="btn garis" id="b-batal" hidden>Batalkan</button>
+        </div>
+        <p class="err" id="err-alamat" role="alert"></p>
+        <div class="progres" id="progres" hidden>
+          <div class="progres-bar"><i></i></div>
+          <p id="progres-teks" aria-live="polite"></p>
+        </div>
+        <p class="err" id="err-run" role="alert"></p>
+        <div class="cari-bawah">
+          <span class="muted">Tanpa jaringan:</span>
+          <button type="button" class="btn kecil" id="b-contoh-risiko">Contoh wallet berisiko</button>
+          <button type="button" class="btn kecil" id="b-contoh-biasa">Contoh wallet biasa</button>
+          <details class="setelan" id="setelan">
+            <summary>Kunci API Blockscout</summary>
+            <label>Kunci API (untuk Arbitrum dan Base)
+              <input id="kunci" type="password" autocomplete="off" maxlength="128" placeholder="proapi_…">
             </label>
-            <p class="err" id="err-alamat" role="alert"></p>
-            <details class="setelan" id="setelan">
-              <summary>Kunci API Blockscout <span class="muted">(untuk Arbitrum dan Base)</span></summary>
-              <label>Kunci API
-                <input id="kunci" type="password" autocomplete="off" maxlength="128" placeholder="proapi_…">
-              </label>
-              <p class="sub small">Buat gratis di dev.blockscout.com (Base hanya tersedia di paket berbayar). Kunci disimpan di tab ini saja dan hilang saat tab ditutup; hanya dikirim ke api.blockscout.com dan tidak pernah ikut di laporan.</p>
-            </details>
-            <div class="form-actions">
-              <button type="submit" class="btn lime" id="b-periksa">Periksa</button>
-              <button type="button" class="btn soft" id="b-batal" hidden>Batalkan</button>
-            </div>
-          </form>
-          <div class="progres" id="progres" hidden>
-            <div class="progres-bar"><i></i></div>
-            <p id="progres-teks" aria-live="polite"></p>
-          </div>
-          <p class="err" id="err-run" role="alert"></p>
-        </section>
+            <p class="kecil-teks">Buat gratis di dev.blockscout.com (Base hanya tersedia di paket berbayar). Kunci disimpan di tab ini saja dan hilang saat tab ditutup; hanya dikirim ke api.blockscout.com dan tidak pernah ikut di laporan.</p>
+          </details>
+        </div>
+      </form>
+    </section>
+  </div>
 
-        <section class="card cara" aria-labelledby="c-h">
-          <div class="card-head"><h2 id="c-h">Yang diperiksa</h2></div>
-          <ul class="cek">
-            <li><b>Sanksi OFAC</b><small>Alamat di daftar SDN Departemen Keuangan AS, diperbarui otomatis tiap minggu.</small></li>
-            <li><b>Mixer, peretas, penipu</b><small>Kontrak Tornado Cash dan tag publik dari explorer.</small></li>
-            <li><b>Paparan lewat perantara</b><small>Dana berisiko yang masuk lewat satu alamat lain, dengan urutan waktu yang dicek.</small></li>
-            <li><b>Pola pencucian</b><small>Wallet baru berdana besar, dana yang langsung diteruskan, pecahan seragam, sebaran ke banyak alamat.</small></li>
-          </ul>
-          <p class="privacy">Tidak ada server RiskScan. Browser ini membaca riwayat wallet langsung dari API publik blockchain; kebijakan keamanan halaman hanya mengizinkan koneksi ke API tersebut.</p>
-        </section>
-      </div>
+  <main class="isi-utama">
+    <section class="cek" aria-labelledby="c-h">
+      <h2 id="c-h" class="sr">Yang diperiksa</h2>
+      <div><b>Sanksi OFAC</b><small>Daftar SDN Departemen Keuangan AS, diperbarui tiap minggu. <span id="sanksi-info"></span></small></div>
+      <div><b>Mixer, peretas, penipu</b><small>Kontrak Tornado Cash dan tag publik dari explorer.</small></div>
+      <div><b>Lewat perantara</b><small>Dana berisiko yang masuk lewat satu alamat lain, urutan waktunya dicek.</small></div>
+      <div><b>Pola pencucian</b><small>Wallet baru berdana besar, dana diteruskan cepat, pecahan seragam, sebaran.</small></div>
+    </section>
+    <p class="privasi">Tidak ada server RiskScan. Browser ini membaca riwayat wallet langsung dari API publik blockchain, dan kebijakan keamanan halaman hanya mengizinkan koneksi ke API tersebut.</p>
 
       <section class="card ringkas" id="ringkas" aria-labelledby="r-h" hidden>
         <div class="sum-head">
@@ -169,8 +144,7 @@
           </table>
         </div>
       </section>
-    </main>
-  </div>
+  </main>
 
   <footer class="foot">
     <p><strong>Ahmad Umraithi</strong>, Teknik Informatika Universitas Malikussaleh. Alat belajar AML; hasilnya indikasi, bukan putusan hukum. Periksa ulang sebelum mengambil keputusan.</p>
